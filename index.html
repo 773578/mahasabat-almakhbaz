@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محاسبة المصنع</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#687386;--line:#e6eaf0;--blue:#2457d6;--green:#13845b;--red:#c33b48}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:#14213d;color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+header .small{opacity:.75;font-size:13px}header h1{font-size:23px;margin:8px 0}
+.wrap{max-width:760px;margin:auto;padding:14px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-5px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
+.metric{font-size:12px;color:var(--muted)}.value{font-size:21px;font-weight:bold;margin-top:8px}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 0}
+nav button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:999px;padding:10px 14px;color:var(--ink)}
+nav button.active{background:var(--blue);color:white;border-color:var(--blue)}
+h2{font-size:18px;margin:6px 0 14px}.panel{margin:10px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #d9dfeb;border-radius:10px;font:inherit;background:white;color:var(--ink)}
+button.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:12px 16px;font:inherit;width:100%;margin-top:14px}
+button.danger{background:#fff0f0;color:var(--red);border:1px solid #ffd4d4;border-radius:9px;padding:8px 10px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;padding:10px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:normal}
+.good{color:var(--green)}.bad{color:var(--red)}.hidden{display:none}.empty{text-align:center;color:var(--muted);padding:20px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(min-width:600px){.cards{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="small">نظام إدارة الإنتاج والحسابات</div><h1>محاسبة المصنع</h1><div class="small">العملة الأساسية: الجنيه السوداني (ج.س)</div></header>
+<div class="wrap">
+<div class="cards">
+ <div class="card"><div class="metric">إجمالي المبيعات</div><div class="value" id="sales">0 ج.س</div></div>
+ <div class="card"><div class="metric">إجمالي المصروفات</div><div class="value" id="expenses">0 ج.س</div></div>
+ <div class="card"><div class="metric">صافي النتيجة</div><div class="value" id="profit">0 ج.س</div></div>
+ <div class="card"><div class="metric">كمية الإنتاج</div><div class="value" id="quantity">0</div></div>
+</div>
+<nav>
+<button class="active" data-tab="home">الرئيسية</button><button data-tab="production">الإنتاج</button><button data-tab="salesTab">المبيعات</button><button data-tab="expensesTab">المصروفات</button><button data-tab="reports">التقارير</button>
+</nav>
+<section id="home" class="tab">
+ <div class="panel"><h2>مرحباً بك</h2><p class="muted">سجّل عمليات المصنع، وستُحدّث لوحة الحسابات تلقائياً.</p><div class="row"><span>عدد عمليات الإنتاج</span><b id="prodCount">0</b></div><div class="row" style="margin-top:12px"><span>عدد عمليات البيع</span><b id="saleCount">0</b></div><div class="row" style="margin-top:12px"><span>عدد المصروفات</span><b id="expenseCount">0</b></div></div>
+ <div class="panel"><h2>آخر العمليات</h2><div id="recent" class="empty">لا توجد عمليات حتى الآن.</div></div>
+</section>
+<section id="production" class="tab hidden"><div class="panel"><h2>تسجيل الإنتاج</h2>
+<label>اسم المنتج</label><input id="prodName" placeholder="مثلاً: خبز">
+<label>الكمية المنتجة</label><input id="prodQty" type="number" min="0" placeholder="0">
+<label>تكلفة المواد الخام (ج.س)</label><input id="prodMaterials" type="number" min="0" placeholder="0">
+<label>أجور الإنتاج (ج.س)</label><input id="prodLabour" type="number" min="0" placeholder="0">
+<label>تكاليف أخرى (ج.س)</label><input id="prodOther" type="number" min="0" placeholder="0">
+<button class="primary" onclick="addProduction()">حفظ الإنتاج</button></div><div class="panel"><h2>سجل الإنتاج</h2><div id="productionList"></div></div></section>
+<section id="salesTab" class="tab hidden"><div class="panel"><h2>تسجيل المبيعات</h2>
+<label>اسم المنتج</label><input id="saleName" placeholder="اسم المنتج">
+<label>الكمية المباعة</label><input id="saleQty" type="number" min="0" placeholder="0">
+<label>سعر بيع الوحدة (ج.س)</label><input id="salePrice" type="number" min="0" placeholder="0">
+<button class="primary" onclick="addSale()">حفظ المبيعات</button></div><div class="panel"><h2>سجل المبيعات</h2><div id="salesList"></div></div></section>
+<section id="expensesTab" class="tab hidden"><div class="panel"><h2>تسجيل مصروف</h2>
+<label>نوع المصروف</label><select id="expenseName"><option>كهرباء</option><option>إيجار</option><option>نقل</option><option>صيانة</option><option>أجور</option><option>أخرى</option></select>
+<label>المبلغ (ج.س)</label><input id="expenseAmount" type="number" min="0" placeholder="0">
+<button class="primary" onclick="addExpense()">حفظ المصروف</button></div><div class="panel"><h2>سجل المصروفات</h2><div id="expensesList"></div></div></section>
+<section id="reports" class="tab hidden"><div class="panel"><h2>ملخص الحسابات</h2><div id="reportRows"></div><p class="muted">صافي النتيجة هنا = المبيعات ناقص مصروفات الإنتاج والمصروفات المسجلة. هذا ملخص مبدئي وليس قوائم مالية معتمدة.</p></div><div class="panel"><button class="danger" onclick="clearAll()">مسح جميع بيانات التجربة</button></div></section>
+<footer>نسخة أولية للتجربة — تُحفظ البيانات على هذا الجهاز والمتصفح فقط.</footer>
+</div>
+<script>
+const KEY='factory_accounts_ar_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"production":[],"sales":[],"expenses":[]}');
+const n=v=>Math.max(0,Number(v)||0), money=v=>(v||0).toLocaleString('en-US',{maximumFractionDigits:2})+' ج.س';
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function addProduction(){let name=prodName.value.trim(),qty=n(prodQty.value);if(!name||!qty){alert('أدخل اسم المنتج والكمية');return}
+db.production.unshift({name,qty,cost:n(prodMaterials.value)+n(prodLabour.value)+n(prodOther.value),date:new Date().toLocaleDateString('ar')});
+['prodName','prodQty','prodMaterials','prodLabour','prodOther'].forEach(id=>document.getElementById(id).value='');save()}
+function addSale(){let name=saleName.value.trim(),qty=n(saleQty.value),price=n(salePrice.value);if(!name||!qty||!price){alert('أدخل اسم المنتج والكمية وسعر الوحدة');return}
+db.sales.unshift({name,qty,total:qty*price,date:new Date().toLocaleDateString('ar')});['saleName','saleQty','salePrice'].forEach(id=>document.getElementById(id).value='');save()}
+function addExpense(){let name=expenseName.value,amount=n(expenseAmount.value);if(!amount){alert('أدخل مبلغ المصروف');return}db.expenses.unshift({name,amount,date:new Date().toLocaleDateString('ar')});expenseAmount.value='';save()}
+function list(items,type){if(!items.length)return '<div class="empty">لا توجد بيانات حتى الآن.</div>';return '<table><tr><th>البيان</th><th>التفاصيل</th><th>القيمة</th></tr>'+items.map(x=>`<tr><td>${x.name}</td><td>${x.date} ${type==='production'?' — '+x.qty+' وحدة':type==='sales'?' — '+x.qty+' وحدة':''}</td><td>${money(type==='production'?x.cost:type==='sales'?x.total:x.amount)}</td></tr>`).join('')+'</table>'}
+function render(){let sales=db.sales.reduce((s,x)=>s+x.total,0),prodCost=db.production.reduce((s,x)=>s+x.cost,0),extra=db.expenses.reduce((s,x)=>s+x.amount,0),qty=db.production.reduce((s,x)=>s+x.qty,0),profit=sales-prodCost-extra;
+salesEl.textContent=money(sales);expensesEl.textContent=money(prodCost+extra);profitEl.textContent=money(profit);profitEl.className='value '+(profit>=0?'good':'bad');quantityEl.textContent=qty.toLocaleString('en-US');
+prodCount.textContent=db.production.length;saleCount.textContent=db.sales.length;expenseCount.textContent=db.expenses.length;
+productionList.innerHTML=list(db.production,'production');salesList.innerHTML=list(db.sales,'sales');expensesList.innerHTML=list(db.expenses,'expenses');
+let all=[...db.production.map(x=>({...x,kind:'إنتاج',amount:x.cost})),...db.sales.map(x=>({...x,kind:'بيع',amount:x.total})),...db.expenses.map(x=>({...x,kind:'مصروف',amount:x.amount}))].slice(0,5);
+recent.innerHTML=all.length?'<table>'+all.map(x=>`<tr><td>${x.kind}: ${x.name}</td><td>${money(x.amount)}</td></tr>`).join('')+'</table>':'لا توجد عمليات حتى الآن.';
+reportRows.innerHTML=[['إجمالي المبيعات',sales],['تكلفة الإنتاج',prodCost],['مصروفات أخرى',extra],['صافي النتيجة',profit]].map(x=>`<div class="row" style="padding:11px 0;border-bottom:1px solid var(--line)"><span>${x[0]}</span><b>${money(x[1])}</b></div>`).join('');
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.getElementById(b.dataset.tab).classList.remove('hidden')}));
+function clearAll(){if(confirm('هل أنت متأكد من مسح كل البيانات؟')){db={production:[],sales:[],expenses:[]};save()}}
+const salesEl=document.getElementById('sales'),expensesEl=document.getElementById('expenses'),profitEl=document.getElementById('profit'),quantityEl=document.getElementById('quantity'),prodCount=document.getElementById('prodCount'),saleCount=document.getElementById('saleCount'),expenseCount=document.getElementById('expenseCount'),productionList=document.getElementById('productionList'),salesList=document.getElementById('salesList'),expensesList=document.getElementById('expensesList'),recent=document.getElementById('recent'),reportRows=document.getElementById('reportRows');
+render();
+</script></body></html>
